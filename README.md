@@ -1,6 +1,6 @@
 # FOXDEV ProjectFlow Mobile
 
-The mobile-first frontend for FOXDEV ProjectFlow. This repository contains the React web app as an installable Progressive Web App (PWA); the API remains hosted separately.
+The mobile-first frontend for FOXDEV ProjectFlow. This repository contains the React web app as an installable Progressive Web App (PWA) and an Android app built with Capacitor; the API remains hosted separately.
 
 ## Requirements
 
@@ -18,6 +18,12 @@ npm run dev
 By default, Vite proxies `/api` requests to `http://localhost:4000`. Set `VITE_API_BASE_URL` in `.env` to the API's base URL when using a separately hosted backend, for example `https://api.example.com/api`.
 
 The API must allow credentialed requests from the deployed frontend origin because authentication uses HTTP-only cookies.
+
+## Build an Android APK
+
+In GitHub, open **Actions → Build Android APK → Run workflow** and enter the deployed API base URL, including `/api` (for example `https://api.example.com/api`). Download `app-debug.apk` from the completed run's artifact and install it on an Android device. The debug APK is suitable for testing and sideloading, not Play Store distribution.
+
+The APK bundles the frontend assets, so API requests require an HTTPS API reachable by the device. Capacitor's Android WebView origin is `https://localhost`; configure the API to allow credentialed requests from that origin and support secure cross-site authentication cookies (`SameSite=None; Secure`). The current server configuration only allows its configured web client origin and uses `SameSite=Lax`, so APK login requires corresponding backend configuration changes.
 
 ## Build and preview
 
