@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Save, Settings as SettingsIcon, UserRound, Lock } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import authService from '../services/authService';
 import type { ProfileUpdate } from '../types/auth';
+import { getApiErrorMessage } from '../utils/apiError';
+import { loadDisplayPreferences, saveDisplayPreferences } from '../utils/preferences';
 
 export default function Settings() {
   const { user, refreshUser } = useAuth();
@@ -16,10 +18,24 @@ export default function Settings() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  useEffect(() => {
+    try {
+      const preferences = loadDisplayPreferences();
+      setCompact(preferences.compact);
+      setShowTips(preferences.showTips);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to load display preferences.');
+    }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('compact-layout', compact);
+  }, [compact]);
+
   const saveProfile = async (event: React.FormEvent) => {
     event.preventDefault(); setBusy(true); setError(''); setMessage('');
     try {
-      const input: ProfileUpdate = { name, email };
+      const input: ProfileUpdate = { name: name.trim(), email: email.trim() };
       if (newPassword) { input.currentPassword = currentPassword; input.newPassword = newPassword; }
       await authService.updateProfile(input);
       await refreshUser();
@@ -31,8 +47,13 @@ export default function Settings() {
     } finally { setBusy(false); }
   };
   function savePreferences() {
-    try { localStorage.setItem('foxdev-projectflow-preferences', JSON.stringify({ compact, showTips })); setMessage('Display preferences saved in this browser.'); }
-    catch { setError('Unable to save browser preferences.'); }
+    try {
+      saveDisplayPreferences({ compact, showTips });
+      document.documentElement.classList.toggle('compact-layout', compact);
+      setMessage('Display preferences saved in this browser.');
+      setError('');
+    }
+    catch (e) { setError(getApiErrorMessage(e, 'Unable to save browser preferences.')); }
   }
   return <main className="min-h-screen bg-[#0c0c10] px-5 py-8 text-white sm:px-8"><div className="mx-auto max-w-3xl">
     <Link to="/" className="text-xs text-violet-300">← Dashboard</Link>
@@ -49,7 +70,7 @@ export default function Settings() {
         <label className="text-xs text-zinc-400">Current password<input type="password" autoComplete="current-password" value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)} className="mt-2 h-10 w-full rounded-lg border border-white/10 bg-[#101016] px-3 text-sm text-white outline-none focus:border-violet-500"/></label>
         <label className="text-xs text-zinc-400">New password<input type="password" autoComplete="new-password" minLength={8} value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="At least 8 characters" className="mt-2 h-10 w-full rounded-lg border border-white/10 bg-[#101016] px-3 text-sm text-white outline-none focus:border-violet-500"/></label>
       </div><p className="mt-2 text-[10px] text-zinc-600">Your current password is required to change it. Leave both fields blank to keep your password.</p></div>
-      <button type="submit" disabled={busy || !name.trim() || !email.trim()} className="primary-button mt-5 disabled:opacity-50"><Save size={14}/>{busy ? 'Saving...' : 'Save account changes'}</button>
+      <button type="submit" disabled={busy || !name.trim() || !email.trim() || (Boolean(newPassword) && !currentPassword)} className="primary-button mt-5 disabled:opacity-50"><Save size={14}/>{busy ? 'Saving...' : 'Save account changes'}</button>
     </form>
     <section className="mt-4 rounded-xl border border-white/[0.08] bg-[#15151c] p-5"><h2 className="text-sm font-semibold">Display preferences</h2>
       <label className="mt-4 flex items-center justify-between gap-3 text-xs text-zinc-300"><span>Compact layout</span><input type="checkbox" checked={compact} onChange={e=>setCompact(e.target.checked)} className="accent-violet-500"/></label>

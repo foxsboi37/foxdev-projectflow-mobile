@@ -4,7 +4,7 @@ The mobile-first frontend for FOXDEV ProjectFlow. This repository contains the R
 
 ## Requirements
 
-- Node.js 20.19+ and npm 10+
+- Node.js 22+ and npm 10+
 - A running ProjectFlow API, locally or remotely
 
 ## Development
@@ -23,7 +23,7 @@ The API must allow credentialed requests from the deployed frontend origin becau
 
 In GitHub, open **Actions → Build Android APK → Run workflow** and enter the deployed API base URL, including `/api` (for example `https://api.example.com/api`). Download `app-debug.apk` from the completed run's artifact and install it on an Android device. The debug APK is suitable for testing and sideloading, not Play Store distribution.
 
-The APK bundles the frontend assets, so API requests require an HTTPS API reachable by the device. Capacitor's Android WebView origin is `https://localhost`; configure the API to allow credentialed requests from that origin and support secure cross-site authentication cookies (`SameSite=None; Secure`). The current server configuration only allows its configured web client origin and uses `SameSite=Lax`, so APK login requires corresponding backend configuration changes.
+The APK bundles the frontend assets, so API requests require an HTTPS API reachable by the device. Capacitor's Android WebView origin is `https://localhost`; configure credentialed CORS to allow that exact origin (and the web client origin) with `Access-Control-Allow-Credentials: true`. Authentication cookies must support cross-site requests (`SameSite=None; Secure; HttpOnly`). The current server configuration only allows its configured web client origin and uses `SameSite=Lax`, so APK login requires corresponding backend configuration changes.
 
 ## Build and preview
 

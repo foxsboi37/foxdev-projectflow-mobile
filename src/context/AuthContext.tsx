@@ -6,8 +6,10 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import axios from 'axios';
 
 import authService from '../services/authService';
+import { getApiErrorMessage } from '../utils/apiError';
 
 import type {
   LoginCredentials,
@@ -19,6 +21,7 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  authError: string | null;
   login: (credentials: LoginCredentials) => Promise<void>;
   register: (credentials: RegisterCredentials) => Promise<void>;
   logout: () => Promise<void>;
@@ -34,14 +37,22 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const refreshUser = useCallback(async (): Promise<User | null> => {
+    setIsLoading(true);
+    setAuthError(null);
     try {
       const currentUser = await authService.getCurrentUser();
       setUser(currentUser);
       return currentUser;
-    } catch {
+    } catch (error) {
       setUser(null);
+      if (!axios.isAxiosError(error) || error.response?.status !== 401) {
+        setAuthError(
+          getApiErrorMessage(error, 'Unable to verify your ProjectFlow session.'),
+        );
+      }
       return null;
     } finally {
       setIsLoading(false);
@@ -51,6 +62,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const login = async (credentials: LoginCredentials): Promise<void> => {
     const authenticatedUser = await authService.login(credentials);
     setUser(authenticatedUser);
+    setAuthError(null);
   };
 
   const register = async (
@@ -58,6 +70,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   ): Promise<void> => {
     const registeredUser = await authService.register(credentials);
     setUser(registeredUser);
+    setAuthError(null);
   };
 
   const logout = async (): Promise<void> => {
@@ -65,6 +78,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       await authService.logout();
     } finally {
       setUser(null);
+      setAuthError(null);
     }
   };
 
@@ -78,6 +92,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         user,
         isLoading,
         isAuthenticated: user !== null,
+        authError,
         login,
         register,
         logout,

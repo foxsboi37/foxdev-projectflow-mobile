@@ -14,7 +14,9 @@ export default function MainLayout() {
 
   return (
     <>
-      <Outlet />
+      <div className="mobile-app-content">
+        <Outlet />
+      </div>
       <nav aria-label="Mobile navigation" className="mobile-bottom-nav lg:hidden">
         {navigation.map(({ to, label, icon: Icon, exact }) => {
           const active = exact

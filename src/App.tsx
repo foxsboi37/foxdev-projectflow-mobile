@@ -13,7 +13,7 @@ import Team from './pages/Team';
 import MainLayout from './layouts/MainLayout';
 
 function AppRoutes() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, authError, refreshUser } = useAuth();
 
   if (isLoading) {
     return (
@@ -24,35 +24,45 @@ function AppRoutes() {
   }
 
   return (
-    <Routes>
-      <Route
-        path="/login"
-        element={
-          isAuthenticated ? <Navigate to="/" replace /> : <Login />
-        }
-      />
+    <>
+      {authError && (
+        <div className="flex items-center justify-center gap-3 bg-rose-950 px-4 py-3 text-center text-xs text-rose-200" role="alert">
+          <span>{authError}</span>
+          <button type="button" onClick={() => void refreshUser()} className="shrink-0 underline">
+            Retry
+          </button>
+        </div>
+      )}
+      <Routes>
+        <Route
+          path="/login"
+          element={
+            isAuthenticated ? <Navigate to="/" replace /> : <Login />
+          }
+        />
 
-      <Route
-        path="/register"
-        element={
-          isAuthenticated ? <Navigate to="/" replace /> : <Register />
-        }
-      />
+        <Route
+          path="/register"
+          element={
+            isAuthenticated ? <Navigate to="/" replace /> : <Register />
+          }
+        />
 
-      <Route
-        element={
-          isAuthenticated ? <MainLayout /> : <Navigate to="/login" replace />
-        }
-      >
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/projects" element={<Projects />} />
-        <Route path="/projects/:projectId" element={<ProjectDetails />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/notifications" element={<Notifications />} />
-        <Route path="/team" element={<Team />} />
-      </Route>
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+        <Route
+          element={
+            isAuthenticated ? <MainLayout /> : <Navigate to="/login" replace />
+          }
+        >
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/projects" element={<Projects />} />
+          <Route path="/projects/:projectId" element={<ProjectDetails />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/notifications" element={<Notifications />} />
+          <Route path="/team" element={<Team />} />
+        </Route>
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
   );
 }
 

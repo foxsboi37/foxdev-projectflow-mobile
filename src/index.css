@@ -29,13 +29,17 @@ body {
 
 @media (max-width: 1023px) {
   body {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    padding-top: env(safe-area-inset-top);
   }
 
   input,
   textarea,
   select {
     font-size: 16px !important;
+  }
+
+  .mobile-app-content {
+    padding-bottom: calc(86px + env(safe-area-inset-bottom));
   }
 }
 
@@ -54,6 +58,16 @@ body {
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.48);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
+}
+
+@media (min-width: 1024px) {
+  .mobile-bottom-nav {
+    display: none;
+  }
+}
+
+.compact-layout .surface-card {
+  padding: 0.875rem !important;
 }
 
 .mobile-nav-item {
